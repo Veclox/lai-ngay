@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tính lãi ngày 1–5tr</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.5}input[type=range]{width:100%}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border-bottom:1px solid #ddd;padding:8px 4px;text-align:right}th:first-child,td:first-child{text-align:left}small{color:#555}</style></head>
+<body>
+<h1>Tính lãi ngày — số dư 1–5 triệu</h1>
+<p>Nhập số tiền: <b id="amtLabel">3.000.000 đ</b><br>
+<input type="range" id="amt" min="1000000" max="5000000" step="100000" value="3000000">
+<input type="number" id="amtNum" min="1000000" max="5000000" step="100000" value="3000000"> đ</p>
+<table><thead><tr><th>Ngân hàng / sản phẩm</th><th>% / năm</th><th>Lãi / ngày</th><th>Lãi / tháng (30 ngày)</th></tr></thead><tbody id="rows"></tbody></table>
+<p><small>
+Cách tính: lãi ngày = số tiền × %/năm ÷ 365; tháng = lãi ngày × 30. Đây là ước tính, chưa trừ thuế/phí (nếu có).<br>
+<b>VPBank Premier:</b> quảng cáo “lên tới 6%/năm”, một bài báo ghi 6,25%/năm — mức thực tế theo từng thời kỳ và số dư, cần kiểm tra trong app VPBank NEO. Bảng dưới tính ở mức tối đa 6% để so sánh, không phải mức chắc chắn nhận được.<br>
+<b>Không sinh lời ở mức 1–5tr:</b> VIB (phải giữ 5tr, chỉ phần vượt mới sinh lời), TPBank (chỉ phần trên 5tr), Sacombank (tối thiểu 10tr), BIDV (tối thiểu 10tr). LPBank tính trên phần vượt ngưỡng tự chọn.<br>
+Số liệu gốc: so sánh ngày 21/11/2026; kiểm tra lại headline VPBank ngày 25/11/2026 vẫn “lên tới 6%/năm”. Lãi suất thay đổi theo thời kỳ — kiểm tra lại trong app trước khi gửi tiền.
+</small></p>
+<script>
+const banks=[
+ ["VPBank — Super Sinh Lời (bản thường)",3.5,"Ngưỡng 0đ, cố định 3,5%"],
+ ["VPBank — Super Sinh Lời Premier (tối đa)",6,"Ngưỡng 0đ từ 4/2026, mức thực tế xem trong app"],
+ ["Liobank — Tiết kiệm tự động",3.5,""],
+ ["Techcombank — Sinh Lời Tự Động (<5tr)",0.05,"Ở đúng 5tr: 0,5%/năm"],
+ ["Timo (lãi không kỳ hạn)",0.2,""],
+ ["Cake (lãi không kỳ hạn)",0.1,""],
+ ["VIB / TPBank / Sacombank / BIDV",0,"Ở 1–5tr: 0đ — cần vượt ngưỡng 5–10tr"],
+];
+const fmt=n=>Math.round(n).toLocaleString("vi-VN");
+function render(){
+ const p=+document.getElementById("amt").value;
+ document.getElementById("amtNum").value=p;
+ document.getElementById("amtLabel").textContent=fmt(p)+" đ";
+ document.getElementById("rows").innerHTML=banks.map(b=>{
+  const day=p*b[1]/100/365, month=day*30;
+  return `<tr><td>${b[0]}<br><small>${b[2]}</small></td><td>${b[1]}%</td><td>${fmt(day)} đ</td><td>${fmt(month)} đ</td></tr>`;
+ }).join("");
+}
+document.getElementById("amt").addEventListener("input",render);
+document.getElementById("amtNum").addEventListener("input",e=>{let v=Math.min(5000000,Math.max(1000000,+e.target.value||1000000));document.getElementById("amt").value=v;render();});
+render();
+</script></body></html>
